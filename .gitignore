@@ -1,0 +1,7 @@
+# Ignore everything in clients folder
+#clients/*
+
+# But keep the create-client.sh script
+#!clients/create-client.sh
+
+#SHould i generate ssh keys in the server? that takes a lot... need to look for a solution

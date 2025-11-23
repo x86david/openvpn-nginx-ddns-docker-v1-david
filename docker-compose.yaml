@@ -1,0 +1,24 @@
+services:
+  openvpn:
+    build: .
+    container_name: openvpn-server
+    network_mode: "host"
+    volumes:
+      - ./volume:/etc/openvpn/keys
+      - ./ccd:/etc/openvpn/ccd   # <-- mount CCD folder
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    restart: unless-stopped
+    env_file:
+      - .env
+
+  proxy:
+    image: nginx:latest
+    container_name: vpn-proxy
+    network_mode: "host"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    restart: unless-stopped
