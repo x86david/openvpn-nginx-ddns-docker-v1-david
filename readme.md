@@ -16,8 +16,8 @@ This repository automates deployment of an OpenVPN server with static client IPs
 
 1. **Clone the repository** onto your VPS:
    ```bash
-   git clone git@github.com:x86david/openvpn-docker.git
-   cd openvpn-docker
+   git clone git@github.com:x86david/openvpn-nginx-ddns-docker-v1-david.git
+   cd openvpn-nginx-ddns-docker-v1-david
    ```
 
 2. **Make all scripts executable**:
@@ -176,8 +176,8 @@ Example (Vultr):
 
 1. Clone the repo:
    ```bash
-   git clone git@github.com:x86david/openvpn-docker.git
-   cd openvpn-docker
+   git clone git@github.com:x86david/openvpn-nginx-ddns-docker-v1-david.git
+   cd openvpn-nginx-ddns-docker-v1-david
    ```
 
 2. Make scripts executable:
@@ -223,9 +223,6 @@ Example (Vultr):
 - Use Let’s Encrypt to enable HTTPS (`443`) for your proxy.
 - For multiple SFTP backends, use different ports or user accounts — SSH cannot multiplex by hostname.
 
----
-
-Here’s a clearer, more complete version of that section you can add to your README as **Additional Tips for Testing in a VM**:
 
 ---
 
@@ -233,33 +230,51 @@ Here’s a clearer, more complete version of that section you can add to your RE
 
 You can run this setup inside a **virtual machine (VM)** instead of directly on a VPS to test everything locally before deploying. This is very useful for experimenting, but there are a few things to keep in mind:
 
-- **Changing VM IPs**  
-  - Your VM’s LAN IP may change when you restart it, especially if your router assigns addresses dynamically via DHCP.  
-  - If the VM’s IP changes, your VPN clients will need to update the `remote` line in their `.ovpn` profile or in the OpenVPN client service configuration.  
-  - To avoid this, configure a **static IP** for your VM.
+### Changing VM IPs
+- Your VM’s LAN IP may change when you restart it, especially if your router assigns addresses dynamically via DHCP.  
+- If the VM’s IP changes, your VPN clients will need to update the `remote` line in their `.ovpn` profile or in the OpenVPN client service configuration.  
+- To avoid this, configure a **static IP** for your VM.
 
-- **Static IP Configuration**  
-  - Assign your VM a static IP address that is **outside the DHCP range** of your LAN router.  
-  - Example: If your router hands out addresses from `192.168.1.100` to `192.168.1.200`, you could set your VM to `192.168.1.50`.  
-  - This ensures the VM always has the same IP and your VPN clients don’t need constant updates.
+### Static IP Configuration
+- Assign your VM a static IP address that is **outside the DHCP range** of your LAN router.  
+- Example: If your router hands out addresses from `192.168.1.100` to `192.168.1.200`, you could set your VM to `192.168.1.50`.  
+- This ensures the VM always has the same IP and your VPN clients don’t need constant updates.
 
-- **Traffic Routing Through VPN**  
-  - Once connected, **all client traffic passes through the VM VPN**.  
-  - You can verify this with a traceroute:
-    ```bash
-    traceroute 8.8.8.8
-    ```
-    The first hop should be your VPN gateway (`10.9.0.1` in this setup).  
-  - This confirms that traffic is being tunneled through the VPN.
+### Traffic Routing Through VPN
+- Once connected, **all client traffic passes through the VM VPN**.  
+- You can verify this with a traceroute:
+  ```bash
+  traceroute 8.8.8.8
+  ```
+  The first hop should be your VPN gateway (`10.9.0.1` in this setup).  
+- This confirms that traffic is being tunneled through the VPN.
 
-- **Custom VPN Subnet**  
-  - By default, the VPN subnet is `10.9.0.0/24` and the gateway is `10.9.0.1`.  
-  - You can change this to any other private IP range if you prefer, for example:
-    - `192.168.200.0/24`
-    - `172.20.0.0/16`  
-  - Just make sure it doesn’t overlap with your LAN or other networks you use.
+### Custom VPN Subnet
+- By default, the VPN subnet is `10.9.0.0/24` and the gateway is `10.9.0.1`.  
+- You can change this to any other private IP range if you prefer, for example:
+  - `192.168.200.0/24`
+  - `172.20.0.0/16`  
+- Just make sure it doesn’t overlap with your LAN or other networks you use.
 
-- **Port Forwarding (if testing from outside your LAN)**  
-  - If your VM is behind a home router and you want external devices to connect, forward the necessary ports (`1194/udp`, `80/tcp`, `443/tcp`) from your router to the VM’s static IP.
+### Port Forwarding (if testing from outside your LAN)
+- If your VM is behind a home router and you want external devices to connect, forward the necessary ports (`1194/udp`, `80/tcp`, `443/tcp`) from your router to the VM’s static IP.  
+- Example:  
+  - Forward **1194/udp** → VPN service  
+  - Forward **80/tcp** → HTTP reverse proxy  
+  - Forward **443/tcp** → HTTPS reverse proxy  
+
+---
+
+## ✅ Conclusion
+
+This setup (`openvpn-nginx-ddns-docker-v1-david`) provides:
+
+- A secure **OpenVPN server** with static client IPs  
+- An **Nginx reverse proxy** to route traffic to backend services  
+- **Dynamic DNS updates** via No‑IP to keep your hostname in sync with your public IP  
+- **Firewall rules** to protect your VPS and allow only necessary traffic  
+- Flexibility to test in a **VM environment** before deploying to production  
+
+With static IP assignments and reverse proxy rules, you can easily host multiple backend services behind a single VPN gateway and domain name.
 
 ---
